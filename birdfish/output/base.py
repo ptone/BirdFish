@@ -49,7 +49,8 @@ class BaseNetwork(object):
             self.add_element(l)
 
     def update_data(self):
-        [e.update_data(self.data) for e in self.elements]
+        for e in self.elements:
+            e.update_data(self.data)
 
     def send_data(self):
         raise NotImplementedError

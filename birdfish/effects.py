@@ -175,9 +175,11 @@ class Twinkle(BaseEffect):
                 if self.blinkon:
                     # trigger off targets
                     if self.use_trigger:
-                        [t.trigger(0) for t in targets]
+                        for t in targets:
+                            t.trigger(0)
                     else:
-                        [t.set_intensity(0) for t in targets]
+                        for t in targets:
+                            t.set_intensity(0)
                     self.setup_cycle()
                 else:
                     for t in targets:
@@ -200,9 +202,11 @@ class Twinkle(BaseEffect):
         def _off_trigger(self):
             # only works for explicit effect targets
             if self.use_trigger:
-                [t.trigger(0) for t in self.targets]
+                for t in self.targets:
+                    t.trigger(0)
             else:
-                [t.set_intensity(0) for t in targets]
+                for t in targets:
+                    t.set_intensity(0)
             self.trigger_state = 1
 
 

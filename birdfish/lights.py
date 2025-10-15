@@ -178,7 +178,8 @@ class BaseLightElement(object):
                 self.trigger_intensity))
             # only turn off effects here so they can continue to effect
             # releases
-            [x.trigger(0) for x in self.effects]
+            for x in self.effects:
+                x.trigger(0)
 
         # moved dmx update to show update, to accomodate effects
         # self.dmx_update(show.universes[self.universe].dmx)
@@ -218,7 +219,8 @@ class BaseLightElement(object):
             if self.bell_mode:
                 self.bell_reset()
             self.trigger_state = 1
-            [x.trigger(intensity) for x in self.effects]
+            for x in self.effects:
+                x.trigger(intensity)
             self.trigger_intensity = intensity
             logger.debug("%s: trigger on @ %s" % (self.name, intensity))
             self.set_intensity(0.0)  # reset light on trigger
@@ -350,12 +352,15 @@ class LightGroup(BaseLightElement):
             self.trigger_state = 0
             intensity = 0.0
         self.trigger_intensity = intensity
-        [l.trigger(intensity) for l in self.elements]
-        [x.trigger(intensity) for x in self.effects]
+        for l in self.elements:
+            l.trigger(intensity)
+        for x in self.effects:
+            x.trigger(intensity)
 
     def set_intensity(self, intensity):
         # the group element always has a pseudo-intensity of 1
-        [e.set_intensity(e.intensity * intensity) for e in self.elements]
+        for e in self.elements:
+            e.set_intensity(e.intensity * intensity)
 
     @property
     def update_active(self):
@@ -575,14 +580,15 @@ class Chase(LightGroup):
         if self.sweep:
             # trigger everything up to current center
             if self.last_center > current_center:
-                [e.trigger(self.trigger_intensity) for
-                        e in self.elements[current_center:self.last_center]]
+                for e in self.elements[current_center:self.last_center]:
+                    e.trigger(self.trigger_intensity)
             else:
-                [e.trigger(self.trigger_intensity) for
-                        e in self.elements[self.last_center:current_center]]
+                for e in self.elements[self.last_center:current_center]:
+                    e.trigger(self.trigger_intensity)
         else:
             # trigger only the width
-            [e.trigger(0) for e in self.elements]
+            for e in self.elements:
+                e.trigger(0)
             if current_center > self.moveto:
                 # note, currently there is no difference between start and end
                 # based on direction, the width is always to the left of the
@@ -600,7 +606,8 @@ class Chase(LightGroup):
                 # it shouldn't be 1 - the fix will be to make sweep renders
                 # above work with the trigger state instead of intensity?
                 intensity = 1
-            [e.trigger(intensity) for e in self.elements[start:end]]
+            for e in self.elements[start:end]:
+                e.trigger(intensity)
         self.last_center = current_center
 
     @property
@@ -635,7 +642,8 @@ class Spawner(BaseLightElement):
             self._spawn_counter += 1
         # TODO need a recurse way to add only the end elements
         # that actually have channels
-        [self.network.add_element(e) for e in instance.elements]
+        for e in instance.elements:
+            self.network.add_element(e)
         try:
             instance.spawned()
         except AttributeError:
